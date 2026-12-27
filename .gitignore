@@ -3,6 +3,7 @@
 /.env.*
 !/.env.example
 /storage/logs/*.log
+/public/uploads/*
 !.gitkeep
 .phpunit.cache/
 .idea/

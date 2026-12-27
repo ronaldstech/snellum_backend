@@ -2,32 +2,39 @@
 
 declare(strict_types=1);
 
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$path = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
+use App\Controller\HealthController;
+use App\Controller\UploadController;
+use App\Http\Request;
+use App\Http\Response;
+use App\Service\UploadService;
 
-function respond(int $statusCode, array $payload, ?string $allowedMethods = null): void
-{
-    http_response_code($statusCode);
-    header('Content-Type: application/json; charset=utf-8');
+$config = require dirname(__DIR__) . '/bootstrap/app.php';
 
-    if ($allowedMethods !== null) {
-        header('Allow: ' . $allowedMethods);
-    }
+Response::applyCorsHeaders();
 
-    echo json_encode($payload, JSON_THROW_ON_ERROR);
-}
+$method = Request::method();
+$path = Request::path();
 
-if ($path === '/' || $path === '/api/v1/health' || $path === '/api/v1/health/') {
-    if ($method !== 'GET') {
-        respond(405, ['error' => 'Method Not Allowed'], 'GET');
-        exit;
-    }
-
-    respond(200, [
-        'status' => 'ok',
-        'timestamp' => gmdate(DATE_ATOM),
-    ]);
+if ($method === 'OPTIONS') {
+    http_response_code(204);
     exit;
 }
 
-respond(404, ['error' => 'Not Found']);
+if ($path === '/' || $path === '/api/v1/health' || $path === '/api/v1/health/') {
+    (new HealthController())->show($method);
+    exit;
+}
+
+if ($path === '/api/v1/upload/profile' || $path === '/api/v1/upload/profile/') {
+    $uploadController = new UploadController(new UploadService($config['uploads']));
+    $uploadController->uploadProfile($method);
+    exit;
+}
+
+if (preg_match('#^/uploads/profile/([a-zA-Z0-9_-]+\.(jpg|jpeg|png|gif|webp))$#i', $path, $matches) === 1) {
+    $uploadController = new UploadController(new UploadService($config['uploads']));
+    $uploadController->serveProfile($method, $matches[1]);
+    exit;
+}
+
+Response::json(404, ['error' => 'Not Found']);
