@@ -32,7 +32,8 @@ final class UploadController
 
         try {
             $stored = $this->uploadService->storeProfileImage($_FILES['image']);
-            $url = Request::baseUrl() . '/uploads/profile/' . $stored['filename'];
+            $prefix = Request::usesIndexPhpPrefix() ? '/index.php' : '';
+            $url = Request::baseUrl() . $prefix . '/uploads/profile/' . $stored['filename'];
 
             Response::json(200, [
                 'status' => 'success',

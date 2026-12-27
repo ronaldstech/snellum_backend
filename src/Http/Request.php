@@ -13,7 +13,23 @@ final class Request
 
     public static function path(): string
     {
-        return explode('?', (string) ($_SERVER['REQUEST_URI'] ?? '/'), 2)[0];
+        $path = explode('?', (string) ($_SERVER['REQUEST_URI'] ?? '/'), 2)[0];
+
+        if ($path === '/index.php') {
+            return '/';
+        }
+
+        if (str_starts_with($path, '/index.php/')) {
+            return substr($path, strlen('/index.php'));
+        }
+
+        return $path;
+    }
+
+    public static function usesIndexPhpPrefix(): bool
+    {
+        $rawPath = explode('?', (string) ($_SERVER['REQUEST_URI'] ?? '/'), 2)[0];
+        return $rawPath === '/index.php' || str_starts_with($rawPath, '/index.php/');
     }
 
     public static function baseUrl(): string
