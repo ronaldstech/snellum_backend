@@ -17,21 +17,7 @@ function respond(int $statusCode, array $payload, ?string $allowedMethods = null
     echo json_encode($payload, JSON_THROW_ON_ERROR);
 }
 
-if ($path === '/') {
-    if ($method !== 'GET') {
-        respond(405, ['error' => 'Method Not Allowed'], 'GET');
-        exit;
-    }
-
-    respond(200, [
-        'name' => 'Snellum API',
-        'status' => 'ok',
-        'health' => '/api/v1/health',
-    ]);
-    exit;
-}
-
-if ($path === '/api/v1/health' || $path === '/api/v1/health/') {
+if ($path === '/' || $path === '/api/v1/health' || $path === '/api/v1/health/') {
     if ($method !== 'GET') {
         respond(405, ['error' => 'Method Not Allowed'], 'GET');
         exit;
