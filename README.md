@@ -16,23 +16,23 @@ The local server listens on `http://127.0.0.1:8080`.
 
 Configure the existing webhook to deploy the selected branch into the site's document root (commonly `public_html`). The repository root contains the production `index.php`; do not deploy it into a nested directory unless that directory is configured as the document root.
 
-The host needs PHP 8.2+ only; Composer and `vendor/` are not needed. Set the document root to the repository root so its `index.php` and `.htaccess` are used. Enable Apache/LiteSpeed rewrite rules and `.htaccess` overrides so API paths reach the front controller. For Nginx or another server, configure equivalent routing and deny rules.
+The host needs PHP 8.2+ only; Composer and `vendor/` are not needed. Set the document root to the repository root so `index.php` and `.htaccess` are active. The included `.htaccess` routes API paths to `index.php` on Apache/LiteSpeed. If overrides or rewrite rules are disabled by the host, enable them in the hosting settings or ask the host to enable them.
 
 ## API
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/` | Recommended production health check; returns API health and the current UTC timestamp |
-| `GET` | `/api/v1/health` | Versioned health endpoint; returns the same response when allowed by the host |
+| `GET` | `/` | Production health check; returns API health and the current UTC timestamp |
+| `GET` | `/api/v1/health` | Versioned health check; routed to the PHP front controller by `.htaccess` |
 
 ### Production URLs
 
-Use the domain root for the health check. This shared host may forbid direct requests to the versioned health path, but the root URL runs the same health check:
+Use either URL after deploying the updated `.htaccess`:
 
-- **Recommended health check:** `https://snellum-api.last-minute-mw.online/`
-- **Versioned health endpoint:** `https://snellum-api.last-minute-mw.online/api/v1/health` (use only if the host allows it)
+- **Production health check:** `https://snellum-api.last-minute-mw.online/`
+- **Versioned health check:** `https://snellum-api.last-minute-mw.online/api/v1/health`
 
-Both successful URLs return:
+Both return:
 ```json
 {
   "status": "ok",
