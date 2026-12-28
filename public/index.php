@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Controller\HealthController;
+use App\Controller\PayChanguController;
 use App\Controller\UploadController;
 use App\Http\Request;
 use App\Http\Response;
+use App\Service\PayChanguService;
 use App\Service\UploadService;
 
 $config = require dirname(__DIR__) . '/bootstrap/app.php';
@@ -22,6 +24,11 @@ if ($method === 'OPTIONS') {
 
 if ($path === '/' || $path === '/api/v1/health' || $path === '/api/v1/health/') {
     (new HealthController())->show($method);
+    exit;
+}
+
+if ($path === '/api/v1/paychangu/mobile-money' || $path === '/api/v1/paychangu/mobile-money/') {
+    (new PayChanguController(new PayChanguService()))->mobileMoney($method);
     exit;
 }
 
