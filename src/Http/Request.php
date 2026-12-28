@@ -11,6 +11,33 @@ final class Request
         return strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     }
 
+    public static function bearerToken(): ?string
+    {
+        $authorization = (string) (
+            $_SERVER['HTTP_AUTHORIZATION']
+            ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+            ?? ''
+        );
+
+        if ($authorization === '' && function_exists('getallheaders')) {
+            $headers = getallheaders();
+            if (is_array($headers)) {
+                foreach ($headers as $name => $value) {
+                    if (strtolower((string) $name) === 'authorization' && is_string($value)) {
+                        $authorization = $value;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (preg_match('/^Bearer\s+(\S+)$/i', trim($authorization), $matches) !== 1) {
+            return null;
+        }
+
+        return $matches[1];
+    }
+
     public static function path(): string
     {
         $path = explode('?', (string) ($_SERVER['REQUEST_URI'] ?? '/'), 2)[0];

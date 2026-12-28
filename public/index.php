@@ -32,6 +32,16 @@ if ($path === '/api/v1/paychangu/mobile-money' || $path === '/api/v1/paychangu/m
     exit;
 }
 
+if ($path === '/api/v1/paychangu/mobile-money/payments/initialize'
+    || $path === '/api/v1/paychangu/mobile-money/payments/initialize/'
+) {
+    $payChanguConfig = require dirname(__DIR__) . '/config/paychangu.php';
+    $service = new PayChanguService($payChanguConfig['secret_key']);
+    $controller = new PayChanguController($service, $payChanguConfig['payment_api_token']);
+    $controller->initializeMobileMoneyPayment($method);
+    exit;
+}
+
 if ($path === '/api/v1/upload/profile' || $path === '/api/v1/upload/profile/') {
     $uploadController = new UploadController(new UploadService($config['uploads']));
     $uploadController->uploadProfile($method);

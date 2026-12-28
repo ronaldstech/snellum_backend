@@ -1,5 +1,8 @@
 RewriteEngine On
 
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 RewriteRule ^(?:bootstrap|config|src|storage|vendor)(?:/|$) - [F,L,NC]
 
 <FilesMatch "^(?:\.|composer\.(?:json|lock)|README\.md)">
